@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟 · 沉浸式专注</title>
+    <meta name="description" content="带环境音的暗色主题番茄钟计时器，帮助你保持专注">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 背景光晕效果 -->
+    <div class="ambient-glow" id="ambientGlow"></div>
+    
+    <!-- 主容器 -->
+    <main class="app-container">
+        <!-- 顶部导航 -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🍅</span>
+                <span class="logo-text">Pomodoro</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="soundToggle" title="声音开关">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path id="soundWave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                        <path id="soundWave2" d="M18.5 5.5a9 9 0 0 1 0 13"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="settingsToggle" title="设置">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 计时器区域 -->
+        <section class="timer-section">
+            <!-- 模式切换 -->
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="focus">专注</button>
+                <button class="mode-tab" data-mode="shortBreak">短休息</button>
+                <button class="mode-tab" data-mode="longBreak">长休息</button>
+            </div>
+
+            <!-- 圆形计时器 -->
+            <div class="timer-wrapper">
+                <svg class="timer-svg" viewBox="0 0 300 300">
+                    <circle class="timer-ring-bg" cx="150" cy="150" r="140"/>
+                    <circle class="timer-ring-progress" id="timerRing" cx="150" cy="150" r="140"/>
+                </svg>
+                <div class="timer-content">
+                    <span class="timer-display" id="timerDisplay">25:00</span>
+                    <span class="timer-round" id="timerRound">第 1 轮</span>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startPauseBtn">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path id="playIcon" d="M8 5v14l11-7z"/>
+                        <rect id="pauseIcon" x="6" y="4" width="4" height="16" rx="1" style="display:none"/>
+                        <rect id="pauseIcon2" x="14" y="4" width="4" height="16" rx="1" style="display:none"/>
+                    </svg>
+                    <span id="startPauseText">开始</span>
+                </button>
+                <button class="btn btn-secondary" id="resetBtn" title="重置">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+                <button class="btn btn-secondary" id="skipBtn" title="跳过">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 环境音控制面板 -->
+        <section class="sound-section">
+            <div class="sound-header">
+                <h3>环境音</h3>
+                <div class="sound-visualizer" id="soundVisualizer">
+                    <canvas id="visualizerCanvas"></canvas>
+                </div>
+            </div>
+            <div class="sound-grid" id="soundGrid">
+                <!-- 声音卡片将通过JS动态生成 -->
+            </div>
+            <div class="sound-master-volume">
+                <label>主音量</label>
+                <input type="range" id="masterVolume" min="0" max="100" value="70">
+                <span id="masterVolumeValue">70%</span>
+            </div>
+        </section>
+
+        <!-- 设置面板（浮层） -->
+        <div class="settings-overlay" id="settingsOverlay">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h3>设置</h3>
+                    <button class="close-btn" id="closeSettings">×</button>
+                </div>
+                <div class="settings-body">
+                    <div class="setting-group">
+                        <label>专注时长（分钟）</label>
+                        <input type="number" id="focusDuration" min="1" max="120" value="25">
+                    </div>
+                    <div class="setting-group">
+                        <label>短休息（分钟）</label>
+                        <input type="number" id="shortBreak" min="1" max="30" value="5">
+                    </div>
+                    <div class="setting-group">
+                        <label>长休息（分钟）</label>
+                        <input type="number" id="longBreak" min="1" max="60" value="15">
+                    </div>
+                    <div class="setting-group">
+                        <label>长休息间隔（轮）</label>
+                        <input type="number" id="roundsBeforeLongBreak" min="2" max="8" value="4">
+                    </div>
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="autoStartBreaks"> 自动开始休息
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <label>主题色</label>
+                        <input type="color" id="themeColor" value="#7C8CF8">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <footer class="app-footer">
+            <div class="stats">
+                <span>今日专注：<strong id="todayFocus">0</strong> 分钟</span>
+                <span>总完成：<strong id="totalSessions">0</strong> 轮</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- 通知容器 -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
